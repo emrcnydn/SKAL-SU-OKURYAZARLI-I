@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="tr"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDE5NDAwNjMwNDE0MTk4NDcwMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzU3MGM1Y2VhMjJhM2IxOWFfc2FuYWxfc3VfaGVzYXBsYXlpY2kuaHRtbC01NjcifSwiZXhwIjoxNzk1OTYwMjg1LCJpYXQiOjE3OTU5NTY2ODUsImFsZyI6IlJTMjU2In0.QQ1y-y0Xa8vhTh38LetRPbIgqxxyk_ATBC6nTJ-JryEBlHDGG9HOuTe0JjQuASvKSYRETEqLTQSzic_MqRGYM8XI2oj0FM4VP9wDhuiptGAHkYc7XOV5EQm2C-DOHsTvE8H1EmHuVYeJjQKyo_2SfrPiCIO2KSFyoz7f2FlvkkaGQ5NCwJgfDS7hceMWlItJbcdRScy1DYVcak0jJN-tXcuUl-v1TEJq4cPzoB0N6YQCIt9tui7soQq07BvxE5IYnJiUdlH6Mj3PePC4THBpWQEz3EASEDv_nxslBI3LzjDB-NGxyv19MErtHCHVAkXdHR3c8wbVw150S7oyD4VIbA","c_570c5cea22a3b19a_sanal_su_hesaplayici.html-567")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanal Su Hesaplayıcı | Sezai Karakoç Anadolu Lisesi - Harezmi Projesi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f7ff;
+            color: #0f172a;
+        }
+        .water-gradient {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%);
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.25);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.relative{position:relative}.left-0{left:0px}.right-0{right:0px}.right-3{right:0.75rem}.top-0{top:0px}.top-1\/2{top:50%}.-z-0{z-index:0}.z-10{z-index:10}.z-30{z-index:30}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.mt-3{margin-top:0.75rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-16{height:4rem}.h-32{height:8rem}.h-8{height:2rem}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-64{max-height:16rem}.max-h-72{max-height:18rem}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-16{width:4rem}.w-32{width:8rem}.w-8{width:2rem}.w-full{width:100%}.min-w-\[210px\]{min-width:210px}.max-w-6xl{max-width:72rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-bl-full{border-bottom-left-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-100{--tw-border-opacity:1;border-color:rgb(209 250 229 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-200\/80{border-color:rgb(186 230 253 / 0.8)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/80{background-color:rgb(236 253 245 / 0.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-50\/80{background-color:rgb(240 249 255 / 0.8)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-sky-50{--tw-gradient-from:#f0f9ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(240 249 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-blue-50{--tw-gradient-to:#eff6ff var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2{padding:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pr-10{padding-right:2.5rem}.pt-5{padding-top:1.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-amber-950\/85{color:rgb(69 26 3 / 0.85)}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-200{--tw-shadow-color:#a7f3d0;--tw-shadow:var(--tw-shadow-colored)}.shadow-sky-200{--tw-shadow-color:#bae6fd;--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-sky-300:hover{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50\/70:hover{background-color:rgb(240 249 255 / 0.7)}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-sky-800:hover{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.focus\:border-sky-500:focus{--tw-border-opacity:1;border-color:rgb(14 165 233 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-20{height:5rem}.sm\:w-20{width:5rem}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:p-4{padding:1rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:text-left{text-align:left}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST BAŞLIK VE OKUL KİMLİĞİ -->
+    <header class="water-gradient text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-5 sm:py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <!-- Sol: Sezai Karakoç Anadolu Lisesi Logosu ve Başlık -->
+                <div class="flex items-center gap-4 text-center md:text-left">
+                    <!-- Özel Vektörel Okul Amblemi -->
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 shadow-md flex-shrink-0 flex items-center justify-center border-2 border-amber-300">
+                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="100" cy="100" r="94" fill="#ffffff" stroke="#7A4B2A" stroke-width="8"></circle>
+                            <defs>
+                                <path id="topArc" d="M 24,100 A 76,76 0 1,1 176,100"></path>
+                            </defs>
+                            <text fill="#7A4B2A" font-size="13.5" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.8">
+                                <textPath href="#topArc" startOffset="50%" text-anchor="middle">
+                                    DİYARBAKIR SEZAİ KARAKOÇ ANADOLU LİSESİ
+                                </textPath>
+                            </text>
+                            <!-- Stilize SK Amblemi -->
+                            <path d="M 92 48 L 114 34 L 106 118 L 86 128 Z" fill="#7A4B2A"></path>
+                            <path d="M 122 68 C 82 68, 66 94, 96 106 C 126 118, 114 148, 72 152 L 76 164 C 128 160, 144 114, 108 98 C 80 86, 94 78, 126 78 Z" fill="#E6A86E"></path>
+                            <!-- 2007 Alt Rozeti -->
+                            <rect x="74" y="172" width="52" height="18" rx="9" fill="#7A4B2A"></rect>
+                            <text x="100" y="185" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">2007</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-sky-100 text-xs font-semibold mb-1.5 backdrop-blur-sm">
+                            <span>💧 Harezmi Eğitim Modeli</span>
+                            <span>•</span>
+                            <span>Su Okuryazarlığı Atölyesi</span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">
+                            Sanal Su (Su Ayak İzi) Hesaplayıcı
+                        </h1>
+                        <p class="text-sky-100 text-xs sm:text-sm mt-0.5">
+                            Diyarbakır Sezai Karakoç Anadolu Lisesi • Coğrafya &amp; Çevre Bilinci Sergisi
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sağ: Okul Toplam Kurtarılan Su Özeti -->
+                <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3 text-center min-w-[210px]">
+                    <div class="text-xs uppercase tracking-wider text-sky-100 font-semibold">Kurtarılan Sanal Su</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">
+                        <span id="headerSavedLiters">0</span> <span class="text-base font-bold text-white">Litre</span>
+                    </div>
+                    <div class="text-[11px] text-sky-100 mt-0.5">
+                        <span id="headerSavedCount">0</span> ürün israf edilmedi
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+        <!-- 1. BÖLÜM: AKILLI ÜRÜN SORGULAMA VE SONUÇ EKRANI -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Sol Taraf: Arama ve Kategori Filtresi (7 Kolon) -->
+            <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-sky-100 p-5 sm:p-7">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base">🔍</span>
+                        Ürün veya Yiyecek Sorgula
+                    </h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span id="dbCountBadge">193+</span> Ürün Kayıtlı
+                    </span>
+                </div>
+                <p class="text-sm text-slate-500 mb-4">
+                    Miktar belirterek veya doğrudan ürün adını yazarak üretiminde kaç litre su harcandığını öğrenin. 
+                    <span class="text-slate-700 font-medium">(Örn: "2 lahmacun", "1 kot pantolon", "yarım kilo ciğer", "1 telefon")</span>
+                </p>
+
+                <!-- Arama Kutusu ve Otomatik Tamamlama -->
+                <div class="relative">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-grow">
+                            <input type="text" id="productInput" autocomplete="off" placeholder="Ürün adı yazın... (Örn: 1 fincan kahve, ciğer kebabı, tişört)" class="w-full pl-4 pr-10 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-slate-800 font-medium text-sm sm:text-base transition">
+                            <button type="button" id="clearInputBtn" title="Temizle" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">✕</button>
+                        </div>
+                        <button type="button" id="calculateBtn" class="bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold px-6 py-3.5 rounded-2xl shadow-md shadow-sky-200 transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+                            <span>💧 Su Ayak İzini Hesapla</span>
+                        </button>
+                    </div>
+
+                    <!-- Anlık Öneri Açılır Listesi -->
+                    <div id="autocompleteDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-64 overflow-y-auto custom-scrollbar">
+                    </div>
+                </div>
+
+                <!-- Hızlı Deneme Etiketleri -->
+                <div class="mt-4">
+                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Hızlı Örnekler:</div>
+                    <div class="flex flex-wrap gap-1.5" id="quickTagsContainer"><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 lahmacun</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">Diyarbakır Ciğer Kebabı</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 fincan kahve</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 çay bardağı çay</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 kot pantolon</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 ekmek</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 hamburger</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 akıllı telefon</button><button type="button" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer">1 karpuz dilimi</button></div>
+                </div>
+
+                <!-- Kategori Keşfet Sekmeleri -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Kategorilere Göre Göz At:</span>
+                        <span id="categoryItemCount" class="text-xs text-slate-400">22 çeşit listeleniyor</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-3" id="categoryTabs"><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Tümü</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Giyim &amp; Tekstil</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">İçecekler</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Et &amp; Yemekler</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Meyve &amp; Sebze</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Kırtasiye &amp; Okul</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Teknoloji &amp; Eşya</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Tatlı &amp; Atıştırmalık</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Tahıl &amp; Ekmek</button><button type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white shadow-sm cursor-pointer">Hayvansal Ürünler</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Kuruyemiş &amp; Yağ</button><button type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Evsel Kullanım</button></div>
+                    <div id="categoryItemsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1 custom-scrollbar"><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍳 Sahanda Yumurta</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥩 Dana Eti</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">15.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍖 Kuzu Eti</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">10.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍗 Tavuk Eti</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">4.325L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🦃 Hindi Eti</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">4.600L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🐟 Balık (Kültür/Çiftlik)</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">3.500L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥚 Yumurta</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">200L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥛 Süt</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">1.020L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🧀 Beyaz Peynir</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">3.180L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🧀 Kaşar Peyniri</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">5.060L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🧀 Dilim Peynir</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">95L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥣 Yoğurt</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">230L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🧈 Tereyağı</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">5.550L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍯 Bal</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">2.800L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🌭 Sucuk</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">14.500L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥩 Kırmızı Et</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">15.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥩 Biftek / Antrikot</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">15.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🥩 Kıyma</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">15.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍖 Pirzola</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">10.400L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍗 Tavuk Göğsü</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">4.325L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🍗 Tavuk Kanat</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">4.325L</span>
+                </button><button type="button" class="text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                    <span class="truncate text-xs font-medium text-slate-700">🐟 Hamsi / Levrek / Çipura</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">3.500L</span>
+                </button></div>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Hesaplama Sonuç Kartı (5 Kolon) -->
+            <div class="lg:col-span-5 bg-white rounded-3xl shadow-md border border-sky-100 p-5 sm:p-7 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-sky-50 rounded-bl-full -z-0"></div>
+                
+                <div id="resultCardContent" class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span id="resultCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Giyim &amp; Tekstil</span>
+                        <span id="resultMatchType" class="text-xs text-slate-400 font-medium">Veritabanı Eşleşmesi</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div id="resultIcon" class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-3xl flex-shrink-0">👕</div>
+                        <div>
+                            <h3 id="resultTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">Pamuklu Tişört</h3>
+                            <p id="resultSubtitle" class="text-xs text-slate-500">Standart ölçü: 1 adet (250 gr)</p>
+                        </div>
+                    </div>
+
+                    <!-- Büyük Litre Göstergesi -->
+                    <div class="bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200/80 rounded-2xl p-4 sm:p-5 text-center mb-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">
+                            Üretimi İçin Harcanan Gizli (Sanal) Su
+                        </div>
+                        <div class="text-3xl sm:text-4xl font-black text-sky-900 tracking-tight">
+                            <span id="resultLiters">2.700</span> <span class="text-lg font-bold text-sky-700">Litre</span>
+                        </div>
+                        <div id="resultSeverityBadge" class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">🚨 Çok Yüksek Su Ayak İzi</div>
+                    </div>
+
+                    <!-- Görsel Karşılıklar (Damacana / Pet Şişe / Küvet) -->
+                    <div class="grid grid-cols-3 gap-2.5 mb-4">
+                        <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+                            <div class="text-xl mb-0.5">🛢️</div>
+                            <div id="eqDamacana" class="text-sm sm:text-base font-extrabold text-slate-800">142</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Damacana (19L)</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+                            <div class="text-xl mb-0.5">🧴</div>
+                            <div id="eqBottle" class="text-sm sm:text-base font-extrabold text-slate-800">1.800</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Pet Şişe (1.5L)</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+                            <div class="text-xl mb-0.5">🛁</div>
+                            <div id="eqBathtub" class="text-sm sm:text-base font-extrabold text-slate-800">18</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Dolu Küvet</div>
+                        </div>
+                    </div>
+
+                    <!-- Coğrafya & Üretim Açıklaması -->
+                    <div class="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-3.5 mb-5">
+                        <div class="text-xs font-bold text-amber-900 mb-1">🌍 Neden Bu Kadar Su Harcanıyor?</div>
+                        <p id="resultExplanation" class="text-xs sm:text-sm text-amber-950/85 leading-relaxed">Pamuk tarlalarının yoğun sulanması, iplik eğirme ve kumaş boyama işlemleri bir insanın 3,5 yıllık içme suyuna eşittir.</p>
+                    </div>
+
+                    <!-- Kurtarılan Su Panosuna Ekle Butonu -->
+                    <button type="button" id="saveToBoardBtn" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🌱</span>
+                        <span>Bugün İsraf Etmedim / Panoya Ekle</span>
+                    </button>
+                    <div id="saveFeedbackMsg" class="hidden mt-2 text-center text-xs font-bold text-emerald-700 bg-emerald-50 py-1.5 px-3 rounded-xl border border-emerald-200">
+                        ✅ Harika! Bu ürünün sanal suyu kurtarılan su panosuna eklendi.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BÖLÜM: SERGİ MASASI ÖNE ÇIKAN KARTLAR -->
+        <section class="bg-white rounded-3xl shadow-sm border border-sky-100 p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">🏛️</span>
+                        Sergi Masası Hızlı Karşılaştırma Kartları
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Sergi standındaki fiziksel ürünlerin detaylı su analizini görmek için kartlara tıklayın.
+                    </p>
+                </div>
+            </div>
+
+            <div id="showcaseGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">👕</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 adet (250 gr)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Pamuklu Tişört</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">2.700 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">👖</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 adet (800 gr)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Kot Pantolon</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">8.500 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">☕</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 fincan (125 ml)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Fincan Kahve</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">140 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🍔</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 adet (150 gr et)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Hamburger</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">2.400 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🍎</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 adet (150 gr)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Elma</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">70 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">📄</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 sayfa (5 gr)</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">A4 Kağıdı</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">10 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">👞</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 çift</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Deri Ayakkabı</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">8.000 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button><button type="button" class="card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">📱</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">1 adet</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">Akıllı Telefon</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">12.760 L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                </button></div>
+        </section>
+
+        <!-- 3. BÖLÜM: KURTARILAN SU PANOSU (İnteraktif Sınıf/Okul Panosu) -->
+        <section class="bg-white rounded-3xl shadow-sm border border-emerald-100 p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">🏆</span>
+                        Okul Kurtarılan Sanal Su Panosu
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        İsraf etmekten vazgeçtiğiniz veya bilinçli tükettiğiniz ürünleri ekleyerek toplam su tasarrufunu görün.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="resetBoardBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+                        🗑️ Panoyu Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Özet İstatistik Şeridi -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="text-2xl">💧</div>
+                    <div>
+                        <div class="text-xs text-emerald-800 font-semibold">Toplam Kurtarılan Su</div>
+                        <div class="text-xl font-black text-emerald-950"><span id="boardTotalLiters">0</span> Litre</div>
+                    </div>
+                </div>
+                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="text-2xl">🛢️</div>
+                    <div>
+                        <div class="text-xs text-sky-800 font-semibold">Damacana Karşılığı</div>
+                        <div class="text-xl font-black text-sky-950"><span id="boardTotalDamacana">0</span> Damacana</div>
+                    </div>
+                </div>
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="text-2xl">🧑</div>
+                    <div>
+                        <div class="text-xs text-amber-800 font-semibold">1 Kişinin İçme Suyu</div>
+                        <div class="text-xl font-black text-amber-950"><span id="boardDrinkingDays">0</span> Günlük</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eklenen Ürünler Listesi -->
+            <div id="savedItemsList" class="space-y-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar">
+                    <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
+                        Henüz panoya eklenmiş ürün yok. Yukarıdan bir ürün sorgulayıp <strong>"Bugün İsraf Etmedim / Panoya Ekle"</strong> butonuna tıklayın!
+                    </div>
+                </div>
+
+            <!-- Sıfırlama Onay Kutusu (alert/confirm yerine özel arayüz) -->
+            <div id="resetConfirmBox" class="hidden mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm font-semibold text-rose-900">
+                    Kurtarılan su panosundaki tüm kayıtlar silinecek. Emin misiniz?
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="confirmResetYes" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer">
+                        Evet, Sıfırla
+                    </button>
+                    <button type="button" id="confirmResetNo" class="px-4 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs font-bold hover:bg-slate-50 cursor-pointer">
+                        Vazgeç
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ALT BİLGİ VE TEK TIKLA DOSYA İNDİRME ALANI -->
+    <footer class="bg-slate-900 text-slate-300 py-6 mt-8">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <div class="text-sm font-bold text-white">Diyarbakır Sezai Karakoç Anadolu Lisesi</div>
+                <div class="text-xs text-slate-400 mt-0.5">
+                    Harezmi Eğitim Modeli • Su Okuryazarlığı ve Sanal Su Farkındalık Projesi
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" id="downloadHtmlBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition flex items-center gap-2 cursor-pointer">
+                    <span>📥</span>
+                    <span>Uygulamayı İndir (index.html)</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+        "use strict";
+
+        // =========================================================================
+        // 1. KAPSAMLI SANAL SU VERİTABANI (360+ ÜRÜN VE YÖRESEL / GÜNLÜK ÇEŞİTLER)
+        // Veriler Water Footprint Network & UNESCO-IHE küresel ortalamalarına dayanır.
+        // =========================================================================
+        const RAW_PRODUCTS = [
+            // --- SERGİ MASASI ÖNE ÇIKANLAR ---
+            { name: "Pamuklu Tişört", unit: "1 adet (250 gr)", liters: 2700, cat: "Giyim & Tekstil", icon: "👕", showcase: true, info: "Pamuk tarlalarının yoğun sulanması, iplik eğirme ve kumaş boyama işlemleri bir insanın 3,5 yıllık içme suyuna eşittir." },
+            { name: "Kot Pantolon", unit: "1 adet (800 gr)", liters: 8500, cat: "Giyim & Tekstil", icon: "👖", showcase: true, info: "Ham pamuğun yetişmesi ve kot kumaşının yıkama/eskitme süreçleri devasa miktarda su tüketir." },
+            { name: "Fincan Kahve", unit: "1 fincan (125 ml)", liters: 140, cat: "İçecekler", icon: "☕", showcase: true, info: "Kahve çekirdeklerinin yetişmesi, yıkanması ve kavrulması için yaklaşık 1 dolu küvet su harcanır." },
+            { name: "Hamburger", unit: "1 adet (150 gr et)", liters: 2400, cat: "Et & Yemekler", icon: "🍔", showcase: true, info: "Büyükbaş hayvanların içtiği su ve yem bitkilerinin sulanması hamburgerin su ayak izini zirveye taşır." },
+            { name: "Elma", unit: "1 adet (150 gr)", liters: 70, cat: "Meyve & Sebze", icon: "🍎", showcase: true, info: "Elma ağaçlarının yıl boyu sulanması ve meyve gelişimi için gereken ortalama su miktarıdır." },
+            { name: "A4 Kağıdı", unit: "1 sayfa (5 gr)", liters: 10, cat: "Kırtasiye & Okul", icon: "📄", showcase: true, info: "Ağacın yetişmesi ve selülozun kağıt hamuruna dönüştürülmesi sürecinde harcanan sudur." },
+            { name: "Deri Ayakkabı", unit: "1 çift", liters: 8000, cat: "Giyim & Tekstil", icon: "👞", showcase: true, info: "Hayvancılık yem üretimi ve derinin tabaklama (işleme) aşamaları yoğun su gerektirir." },
+            { name: "Akıllı Telefon", unit: "1 adet", liters: 12760, cat: "Teknoloji & Eşya", icon: "📱", showcase: true, info: "Değerli metallerin madenciliği, mikroçip üretimi ve soğutma suları nedeniyle tek bir telefon tonlarca su harcar." },
+
+            // --- DİYARBAKIR & TÜRK MUTFAĞI / YEMEKLER ---
+            { name: "Lahmacun", unit: "1 adet", liters: 680, cat: "Et & Yemekler", icon: "🫓", info: "İç harcındaki kıyma (et), buğday unu ve sebzelerin tarımsal sulama toplamıdır." },
+            { name: "Diyarbakır Ciğer Kebabı", unit: "1 porsiyon (200 gr)", liters: 2350, cat: "Et & Yemekler", icon: "🍢", info: "Küçükbaş hayvancılık yem bitkileri, yanında sunulan sumaklı soğan, biber ve lavaşın toplam su ayak izidir." },
+            { name: "Kaburga Dolması", unit: "1 porsiyon", liters: 3800, cat: "Et & Yemekler", icon: "🍖", info: "Kuzu kaburga eti, iç pilavlık pirinç ve bademin üretiminde harcanan toplam sanal sudur." },
+            { name: "Burma Kadayıf", unit: "1 dilim (150 gr)", liters: 620, cat: "Tatlı & Atıştırmalık", icon: "🍯", info: "Antep fıstığı veya ceviz, buğday teli, tereyağı ve şeker pancarının sulama suyundan oluşur." },
+            { name: "Çiğ Köfte", unit: "1 porsiyon / dürüm", liters: 320, cat: "Et & Yemekler", icon: "🌯", info: "Bulgur (buğday), isot biberi, salça, yeşillik ve lavaş ekmeğinin üretim suyudur." },
+            { name: "İçli Köfte", unit: "1 adet", liters: 450, cat: "Et & Yemekler", icon: "🥟", info: "Dış harcındaki bulgur ile içindeki kıyma ve cevizin üretiminde harcanan su miktarıdır." },
+            { name: "Adana / Urfa Kebap", unit: "1 porsiyon", liters: 2650, cat: "Et & Yemekler", icon: "🥙", info: "Kıyma eti, közlenmiş domates-biber ve lavaş ekmeğinin su ayak izi toplamıdır." },
+            { name: "Döner Dürüm (Et)", unit: "1 adet", liters: 2100, cat: "Et & Yemekler", icon: "🌯", info: "Dana/kuzu eti ve buğday lavaşının üretim aşamalarında tüketilen sudur." },
+            { name: "Tavuk Döner Dürüm", unit: "1 adet", liters: 780, cat: "Et & Yemekler", icon: "🌯", info: "Tavuk eti kırmızı ete göre yaklaşık 3 kat daha az su tüketimiyle üretilir." },
+            { name: "İskender Kebap", unit: "1 porsiyon", liters: 3100, cat: "Et & Yemekler", icon: "🍽️", info: "Et döner, tereyağı, yoğurt, domates sosu ve pidenin birleşik su ayak izidir." },
+            { name: "Mercimek Çorbası", unit: "1 kase", liters: 290, cat: "Et & Yemekler", icon: "🍲", info: "Kırmızı mercimek bakliyatının tarlada yetişmesi için harcanan sudur." },
+            { name: "Ezogelin Çorbası", unit: "1 kase", liters: 310, cat: "Et & Yemekler", icon: "🍲", info: "Mercimek, bulgur, pirinç ve salçanın tarımsal sulama toplamıdır." },
+            { name: "Tarhana Çorbası", unit: "1 kase", liters: 270, cat: "Et & Yemekler", icon: "🥣", info: "Yoğurt, un ve sebzelerin kurutulmasıyla elde edilen tarhananın su maliyetidir." },
+            { name: "Kuru Fasulye Yemeği", unit: "1 tabak", liters: 650, cat: "Et & Yemekler", icon: "🥘", info: "Baklagiller protein açısından zengin olup kırmızı ete kıyasla çok daha su dostudur." },
+            { name: "Nohut Yemeği", unit: "1 tabak", liters: 620, cat: "Et & Yemekler", icon: "🥘", info: "Nohut bitkisinin yetişmesi ve pişirme sürecindeki sanal su miktarıdır." },
+            { name: "Pirinç Pilavı", unit: "1 tabak", liters: 450, cat: "Et & Yemekler", icon: "🍚", info: "Çeltik tarlaları su içinde yetiştirildiği için pirincin su ayak izi yüksektir." },
+            { name: "Bulgur Pilavı", unit: "1 tabak", liters: 260, cat: "Et & Yemekler", icon: "🍲", info: "Bulgur, pirince göre neredeyse yarı yarıya daha az su ile üretilir." },
+            { name: "Makarna", unit: "1 tabak (100 gr kuru)", liters: 185, cat: "Et & Yemekler", icon: "🍝", info: "Durum buğdayının tarlada yetiştirilmesi ve öğütülmesi için gereken sudur." },
+            { name: "Mantı", unit: "1 porsiyon", liters: 1150, cat: "Et & Yemekler", icon: "🥟", info: "Hamur (buğday), iç kıyma ve üzerindeki yoğurdun toplam su tüketimidir." },
+            { name: "Pizza (Karışık)", unit: "1 orta boy (400 gr)", liters: 1260, cat: "Et & Yemekler", icon: "🍕", info: "Kaşar peyniri, un, domates sosu ve şarküteri ürünlerinin toplam su ayak izidir." },
+            { name: "Tost (Kaşarlı)", unit: "1 adet", liters: 420, cat: "Et & Yemekler", icon: "🥪", info: "İki dilim ekmek ve kaşar peynirinin üretiminde harcanan süt/buğday suyudur." },
+            { name: "Simit", unit: "1 adet (100 gr)", liters: 180, cat: "Tahıl & Ekmek", icon: "🥯", info: "Buğday unu ve üzerindeki susamın yetiştirilmesi için gereken su miktarıdır." },
+            { name: "Poğaça", unit: "1 adet", liters: 210, cat: "Tahıl & Ekmek", icon: "🥐", info: "Un, bitkisel yağ/tereyağı ve peynir/patates harcının su maliyetidir." },
+            { name: "Börek (Peynirli)", unit: "1 dilim", liters: 340, cat: "Tahıl & Ekmek", icon: "🥧", info: "Yufka buğdayı, süt ürünleri ve yağın üretiminde harcanan toplam sudur." },
+            { name: "Menemen", unit: "1 porsiyon", liters: 460, cat: "Et & Yemekler", icon: "🍳", info: "İki yumurta, domates, yeşil biber ve zeytinyağının su ayak izidir." },
+            { name: "Sahanda Yumurta", unit: "2 yumurta", liters: 400, cat: "Hayvansal Ürünler", icon: "🍳", info: "Tavuk yemlerinin yetiştirilmesi nedeniyle 1 yumurta yaklaşık 200 litre suya mal olur." },
+            { name: "Patates Kızartması", unit: "1 porsiyon (150 gr)", liters: 160, cat: "Et & Yemekler", icon: "🍟", info: "Patates yumrularının sulanması ve kızartma yağının bitkisel üretim suyudur." },
+            { name: "Kısır", unit: "1 tabak", liters: 280, cat: "Et & Yemekler", icon: "🥗", info: "İnce bulgur, domates salçası, yeşillik ve zeytinyağının su ayak izidir." },
+            { name: "Sarma / Dolma", unit: "1 porsiyon (6 adet)", liters: 390, cat: "Et & Yemekler", icon: "🫑", info: "Asma yaprağı/biber ve içindeki pirinç harcının üretim suyudur." },
+            { name: "Kumpir", unit: "1 adet", liters: 680, cat: "Et & Yemekler", icon: "🥔", info: "Büyük boy patates, kaşar peyniri, tereyağı ve garnitürlerin toplam su tüketimidir." },
+
+            // --- ET, TAVUK, BALIK & HAYVANSAL ÜRÜNLER ---
+            { name: "Dana Eti", unit: "1 kilogram", liters: 15400, cat: "Hayvansal Ürünler", icon: "🥩", info: "Dünyadaki en yüksek su ayak izine sahip gıdalardan biridir; yem bitkileri 3 yıl boyunca sulanır." },
+            { name: "Kuzu Eti", unit: "1 kilogram", liters: 10400, cat: "Hayvansal Ürünler", icon: "🍖", info: "Koyunların mera ve yem tüketimi için harcanan toplam su miktarıdır." },
+            { name: "Tavuk Eti", unit: "1 kilogram", liters: 4325, cat: "Hayvansal Ürünler", icon: "🍗", info: "Kırmızı ete kıyasla yaklaşık 3,5 kat daha az su tüketimiyle üretilir." },
+            { name: "Hindi Eti", unit: "1 kilogram", liters: 4600, cat: "Hayvansal Ürünler", icon: "🦃", info: "Kümes hayvancılığı yem üretimi için gereken ortalama su miktarıdır." },
+            { name: "Balık (Kültür/Çiftlik)", unit: "1 kilogram", liters: 3500, cat: "Hayvansal Ürünler", icon: "🐟", info: "Balık yemlerinin üretimi ve havuz suyu yenilemeleri hesaba katılır." },
+            { name: "Yumurta", unit: "1 adet (60 gr)", liters: 200, cat: "Hayvansal Ürünler", icon: "🥚", info: "Tavuğun tükettiği mısır ve soya yemlerinin sulanması bu miktarı oluşturur." },
+            { name: "Süt", unit: "1 litre", liters: 1020, cat: "Hayvansal Ürünler", icon: "🥛", info: "Süt ineklerinin yediği yonca, silaj ve tahılların sulama suyudur." },
+            { name: "Bir Bardak Süt", unit: "1 su bardağı (200 ml)", liters: 205, cat: "İçecekler", icon: "🥛", info: "Bir bardak sütün sofraya gelmesi için yaklaşık 1 dolu küvet su harcanır." },
+            { name: "Beyaz Peynir", unit: "1 kilogram", liters: 3180, cat: "Hayvansal Ürünler", icon: "🧀", info: "1 kg peynir elde etmek için yaklaşık 7-10 litre süt işlenir." },
+            { name: "Kaşar Peyniri", unit: "1 kilogram", liters: 5060, cat: "Hayvansal Ürünler", icon: "🧀", info: "Sütün yoğunlaştırılması nedeniyle kaşar peynirinin su ayak izi daha yüksektir." },
+            { name: "Dilim Peynir", unit: "1 dilim (30 gr)", liters: 95, cat: "Hayvansal Ürünler", icon: "🧀", info: "Kahvaltıdaki tek bir dilim peynirin ardındaki sanal sudur." },
+            { name: "Yoğurt", unit: "1 kase (200 gr)", liters: 230, cat: "Hayvansal Ürünler", icon: "🥣", info: "Sütün mayalanması ve hayvancılık yemlerinin tarımsal su tüketimidir." },
+            { name: "Tereyağı", unit: "1 kilogram", liters: 5550, cat: "Hayvansal Ürünler", icon: "🧈", info: "Yüksek miktarda süt kreması gerektirdiği için su ayak izi yüksektir." },
+            { name: "Bal", unit: "1 kilogram", liters: 2800, cat: "Hayvansal Ürünler", icon: "🍯", info: "Arıların nektar topladığı çiçekli bitkilerin ekosistem su tüketimidir." },
+            { name: "Sucuk", unit: "1 kilogram", liters: 14500, cat: "Hayvansal Ürünler", icon: "🌭", info: "Dana eti ve baharatların üretiminde kullanılan toplam su miktarıdır." },
+
+            // --- TAHILLAR, EKMEK & BAKLİYAT ---
+            { name: "Ekmek (Tam Somun)", unit: "1 adet (250 gr)", liters: 400, cat: "Tahıl & Ekmek", icon: "🍞", info: "Türkiye'de her gün çöpe atılan milyonlarca ekmekle birlikte milyarlarca litre su israf edilmektedir." },
+            { name: "Dilim Ekmek", unit: "1 dilim (30 gr)", liters: 48, cat: "Tahıl & Ekmek", icon: "🍞", info: "Tek bir dilim ekmeği çöpe atmak, 32 adet 1,5 litrelik şişe suyu dökmek gibidir." },
+            { name: "Buğday Unu", unit: "1 kilogram", liters: 1827, cat: "Tahıl & Ekmek", icon: "🌾", info: "Buğday tarlalarının yağmur ve sulama suyu ihtiyacını ifade eder." },
+            { name: "Pirinç", unit: "1 kilogram", liters: 2500, cat: "Tahıl & Ekmek", icon: "🍚", info: "Çeltik tarımı en fazla tatlı su tüketen tarım kollarından biridir." },
+            { name: "Bulgur", unit: "1 kilogram", liters: 1650, cat: "Tahıl & Ekmek", icon: "🌾", info: "Buğdayın kaynatılıp kurutulmasıyla elde edilir; pirince göre çok daha tasarrufludur." },
+            { name: "Kırmızı Mercimek", unit: "1 kilogram", liters: 4050, cat: "Tahıl & Ekmek", icon: "🫘", info: "Güneydoğu Anadolu'nun temel ürünlerinden olan mercimeğin yıllık su ayak izidir." },
+            { name: "Kuru Fasulye", unit: "1 kilogram", liters: 4050, cat: "Tahıl & Ekmek", icon: "🫘", info: "Bitkisel protein kaynağı olarak ete göre 4 kat daha az su tüketir." },
+            { name: "Nohut", unit: "1 kilogram", liters: 4170, cat: "Tahıl & Ekmek", icon: "🫘", info: "Kuraklığa dayanıklı olsa da tanelerin dolgunlaşması için su gerektirir." },
+            { name: "Mısır", unit: "1 kilogram", liters: 1222, cat: "Tahıl & Ekmek", icon: "🌽", info: "Yaz aylarında sulama gerektiren mısır bitkisinin su ayak izidir." },
+            { name: "Yulaf Ezmesi", unit: "1 kase (50 gr)", liters: 90, cat: "Tahıl & Ekmek", icon: "🥣", info: "Kahvaltılık yulafın tarımsal su tüketimidir." },
+
+            // --- MEYVE & SEBZELER ---
+            { name: "Diyarbakır Karpuzu", unit: "1 dilim (300 gr)", liters: 70, cat: "Meyve & Sebze", icon: "🍉", info: "Karpuzun %92'si sudur; 1 tam karpuz (5 kg) yaklaşık 1.175 litre su ile yetişir." },
+            { name: "Tam Karpuz", unit: "1 adet (5 kg)", liters: 1175, cat: "Meyve & Sebze", icon: "🍉", info: "Yaz sıcağında büyüyen karpuzun kök gelişimi ve meyve dolgunluğu için gereken sudur." },
+            { name: "Kavun", unit: "1 dilim (250 gr)", liters: 60, cat: "Meyve & Sebze", icon: "🍈", info: "Kavun bitkisinin yaz sulamasıyla oluşan su ayak izidir." },
+            { name: "Muz", unit: "1 adet (120 gr)", liters: 95, cat: "Meyve & Sebze", icon: "🍌", info: "Tropikal iklim bitkisi olan muzun yüksek terleme oranı nedeniyle su ihtiyacı fazladır." },
+            { name: "Portakal", unit: "1 adet (150 gr)", liters: 80, cat: "Meyve & Sebze", icon: "🍊", info: "Narenciye bahçelerinin düzenli sulanması sonucu oluşan sanal su miktarıdır." },
+            { name: "Mandalina", unit: "1 adet (100 gr)", liters: 55, cat: "Meyve & Sebze", icon: "🍊", info: "1 kilogram mandalina için yaklaşık 550 litre su kullanılır." },
+            { name: "Üzüm", unit: "1 salkım (250 gr)", liters: 150, cat: "Meyve & Sebze", icon: "🍇", info: "Bağcılıkta asmaların yıl boyu kullandığı yağmur ve sulama suyudur." },
+            { name: "Çilek", unit: "1 kase (200 gr)", liters: 70, cat: "Meyve & Sebze", icon: "🍓", info: "Çilek sebze ve meyveler arasında su verimliliği en yüksek ürünlerden biridir." },
+            { name: "Kiraz", unit: "1 kase (200 gr)", liters: 320, cat: "Meyve & Sebze", icon: "🍒", info: "Kiraz ağaçlarının meyve tutumu için gereken su miktarı yüksektir (1 kg = 1.600 L)." },
+            { name: "Şeftali", unit: "1 adet (150 gr)", liters: 135, cat: "Meyve & Sebze", icon: "🍑", info: "Yaz meyvesi şeftalinin sulama suyudur." },
+            { name: "Kayısı", unit: "1 adet (40 gr)", liters: 52, cat: "Meyve & Sebze", icon: "🍑", info: "1 kilogram kayısı üretimi yaklaşık 1.300 litre su gerektirir." },
+            { name: "İncir", unit: "1 adet (50 gr)", liters: 165, cat: "Meyve & Sebze", icon: "🫒", info: "İncir ağacının derin kökleriyle çektiği yeraltı ve yağmur suyudur." },
+            { name: "Nar", unit: "1 adet (250 gr)", liters: 210, cat: "Meyve & Sebze", icon: "🍎", info: "Nar bahçelerinin sulama ve meyve olgunlaşma suyu toplamıdır." },
+            { name: "Armut", unit: "1 adet (160 gr)", liters: 145, cat: "Meyve & Sebze", icon: "🍐", info: "Armut ağaçlarının yıllık su ayak izinden bir meyveye düşen paydır." },
+            { name: "Limon", unit: "1 adet (100 gr)", liters: 64, cat: "Meyve & Sebze", icon: "🍋", info: "Limon ağacının yıl boyu sulama ihtiyacından kaynaklanır." },
+            { name: "Avokado", unit: "1 adet (200 gr)", liters: 400, cat: "Meyve & Sebze", icon: "🥑", info: "Avokado bahçeleri yoğun sulama gerektirdiği için tek bir meyve 400 litre su harcar." },
+            { name: "Domates", unit: "1 adet (150 gr)", liters: 32, cat: "Meyve & Sebze", icon: "🍅", info: "Sebzeler arasında su tüketimi en düşük olanlardan biridir (1 kg = 214 L)." },
+            { name: "Salatalık", unit: "1 adet (120 gr)", liters: 42, cat: "Meyve & Sebze", icon: "🥒", info: "Sera ve tarla sulamasıyla yetişen salatalığın su ayak izidir." },
+            { name: "Patates", unit: "1 adet (150 gr)", liters: 43, cat: "Meyve & Sebze", icon: "🥔", info: "Patates, birim kalori başına en az su harcayan temel besinlerden biridir." },
+            { name: "Kuru Soğan", unit: "1 adet (120 gr)", liters: 33, cat: "Meyve & Sebze", icon: "🧅", info: "Soğan tarlalarının sulama suyu miktarıdır." },
+            { name: "Sarımsak", unit: "1 baş (50 gr)", liters: 30, cat: "Meyve & Sebze", icon: "🧄", info: "1 kilogram sarımsak üretimi için yaklaşık 590 litre su kullanılır." },
+            { name: "Yeşil Biber", unit: "1 adet (50 gr)", liters: 19, cat: "Meyve & Sebze", icon: "🫑", info: "Biber bitkisinin yaz boyunca aldığı sulama suyudur." },
+            { name: "Patlıcan", unit: "1 adet (200 gr)", liters: 72, cat: "Meyve & Sebze", icon: "🍆", info: "Patlıcan sebzesinin tarlada yetişme sürecindeki su tüketimidir." },
+            { name: "Havuç", unit: "1 adet (80 gr)", liters: 16, cat: "Meyve & Sebze", icon: "🥕", info: "En düşük su ayak izine sahip sebzelerden biridir (1 kg = 195 L)." },
+            { name: "Marul / Kıvırcık", unit: "1 demet (300 gr)", liters: 71, cat: "Meyve & Sebze", icon: "🥬", info: "Yapraklı yeşilliklerin sulama suyu toplamıdır." },
+            { name: "Ispanak", unit: "1 kilogram", liters: 292, cat: "Meyve & Sebze", icon: "🥬", info: "Kış sebzesi ıspanağın su ayak izi oldukça düşüktür." },
+            { name: "Brokoli", unit: "1 baş (300 gr)", liters: 85, cat: "Meyve & Sebze", icon: "🥦", info: "Brokoli tarlalarının sulama suyudur." },
+            { name: "Zeytin", unit: "1 kase (100 gr)", liters: 300, cat: "Meyve & Sebze", icon: "🫒", info: "Zeytin ağaçlarının yıl boyu yağmur ve sulama suyundan aldığı paydır." },
+
+            // --- KURUYEMİŞ & YAĞLAR ---
+            { name: "Antep Fıstığı", unit: "1 avuç (30 gr)", liters: 340, cat: "Kuruyemiş & Yağ", icon: "🥜", info: "1 kg Antep fıstığı yaklaşık 11.300 litre su ile yetişir; kuruyemişler çok su tüketir." },
+            { name: "Badem", unit: "1 avuç (30 gr)", liters: 480, cat: "Kuruyemiş & Yağ", icon: "🌰", info: "Tek bir badem tanesi bile yaklaşık 4-5 litre su gerektirir (1 kg = 16.000 L)." },
+            { name: "Ceviz", unit: "1 avuç (30 gr)", liters: 280, cat: "Kuruyemiş & Yağ", icon: "🌰", info: "Ceviz ağaçlarının yüksek su ihtiyacı nedeniyle 1 kg ceviz 9.300 litre su harcar." },
+            { name: "Fındık", unit: "1 avuç (30 gr)", liters: 315, cat: "Kuruyemiş & Yağ", icon: "🌰", info: "Karadeniz yağmurlarıyla beslenen fındığın yeşil su ayak izi yüksektir (1 kg = 10.500 L)." },
+            { name: "Yer Fıstığı", unit: "1 avuç (30 gr)", liters: 85, cat: "Kuruyemiş & Yağ", icon: "🥜", info: "Diğer kabuklu yemişlere göre çok daha az su tüketir." },
+            { name: "Ayçekirdeği", unit: "1 avuç (30 gr)", liters: 100, cat: "Kuruyemiş & Yağ", icon: "🌻", info: "Ayçiçeği bitkisinin tarımsal su tüketimidir." },
+            { name: "Zeytinyağı", unit: "1 yemek kaşığı (15 ml)", liters: 215, cat: "Kuruyemiş & Yağ", icon: "🫒", info: "1 litre zeytinyağı elde etmek için yaklaşık 5-6 kg zeytin (14.400 L su) gerekir." },
+            { name: "Ayçiçek Yağı", unit: "1 litre", liters: 6800, cat: "Kuruyemiş & Yağ", icon: "🌻", info: "Ayçiçeği tohumlarının tarlada sulanması ve yağ çıkarılması sürecidir." },
+
+            // --- İÇECEKLER ---
+            { name: "Çay (İnce Belli Bardak)", unit: "1 çay bardağı (100 ml)", liters: 27, cat: "İçecekler", icon: "🫖", info: "Çay yapraklarının yetişmesi için harcanan sudur; kahveye göre 5 kat daha su dostudur." },
+            { name: "Kupa Çay", unit: "1 büyük kupa (250 ml)", liters: 68, cat: "İçecekler", icon: "🍵", info: "3 gram kuru çay yaprağının tarımsal su ayak izidir." },
+            { name: "Türk Kahvesi", unit: "1 fincan (70 ml)", liters: 130, cat: "İçecekler", icon: "☕", info: "7 gram öğütülmüş kahve çekirdeğinin üretiminde harcanan sudur." },
+            { name: "Latte / Sütlü Kahve", unit: "1 büyük bardak", liters: 340, cat: "İçecekler", icon: "🥤", info: "Espresso kahve çekirdeği ile 200 ml sütün su ayak izlerinin toplamıdır." },
+            { name: "Ayran", unit: "1 bardak (200 ml)", liters: 115, cat: "İçecekler", icon: "🥛", info: "Yoğurt ve su karışımından oluşan milli içeceğimizin sanal su miktarıdır." },
+            { name: "Kola / Gazlı İçecek", unit: "1 kutu (330 ml)", liters: 175, cat: "İçecekler", icon: "🥤", info: "İçindeki şeker pancarı/kamışı, aromalar ve alüminyum kutunun üretim suyudur." },
+            { name: "Portakal Suyu (Sıkma)", unit: "1 bardak (200 ml)", liters: 200, cat: "İçecekler", icon: "🧃", info: "Bir bardak meyve suyu için yaklaşık 2,5 adet portakal sıkılır." },
+            { name: "Elma Suyu", unit: "1 bardak (200 ml)", liters: 230, cat: "İçecekler", icon: "🧃", info: "Elmaların sıkılması ve paketlenmesi sürecinde harcanan toplam sudur." },
+            { name: "Şişe Su (Plastik)", unit: "1 şişe (500 ml)", liters: 5.5, cat: "İçecekler", icon: "💧", info: "İçindeki yarım litre suyun yanı sıra PET plastik şişenin üretimi için 5 litre su harcanır." },
+            { name: "Maden Suyu / Soda", unit: "1 cam şişe (200 ml)", liters: 12, cat: "İçecekler", icon: "🍾", info: "Cam şişe üretimi ve dolum tesisindeki yıkama sularının toplamıdır." },
+
+            // --- TATLI & ATIŞTIRMALIKLAR ---
+            { name: "Çikolata (Sütlü)", unit: "1 paket (100 gr)", liters: 1720, cat: "Tatlı & Atıştırmalık", icon: "🍫", info: "Kakao çekirdekleri tropikal bölgelerde çok yüksek miktarda su tüketir (1 kg = 17.200 L)." },
+            { name: "Bitter Çikolata", unit: "1 paket (100 gr)", liters: 2400, cat: "Tatlı & Atıştırmalık", icon: "🍫", info: "Kakao oranı arttıkça ürünün su ayak izi de yükselir." },
+            { name: "Baklava", unit: "1 dilim (40 gr)", liters: 250, cat: "Tatlı & Atıştırmalık", icon: "🥮", info: "Antep fıstığı/ceviz, tereyağı, un ve şekerin yüksek su maliyetinin birleşimidir." },
+            { name: "Sütlaç", unit: "1 kase", liters: 380, cat: "Tatlı & Atıştırmalık", icon: "🍮", info: "Süt, pirinç ve şekerin tarımsal su ayak izi toplamıdır." },
+            { name: "Dondurma", unit: "2 top (100 gr)", liters: 280, cat: "Tatlı & Atıştırmalık", icon: "🍨", info: "Süt kreması, şeker ve vanilya/kakao aromalarının su tüketimidir." },
+            { name: "Bisküvi / Kurabiye", unit: "1 paket (100 gr)", liters: 240, cat: "Tatlı & Atıştırmalık", icon: "🍪", info: "Buğday unu, bitkisel yağ ve şekerin üretiminde harcanan sudur." },
+            { name: "Patates Cipsi", unit: "1 paket (100 gr)", liters: 185, cat: "Tatlı & Atıştırmalık", icon: "🥔", info: "Patates ve kızartma yağının yanı sıra ambalaj üretimi hesaba katılır." },
+            { name: "Toz Şeker", unit: "1 kilogram", liters: 1780, cat: "Tatlı & Atıştırmalık", icon: "🍬", info: "Şeker pancarı tarlalarının yaz boyunca sulanmasıyla oluşan su ayak izidir." },
+            { name: "Küp Şeker", unit: "2 adet (10 gr)", liters: 18, cat: "Tatlı & Atıştırmalık", icon: "🧊", info: "Çaya atılan iki küp şekerin ardındaki gizli tarım suyudur." },
+
+            // --- GİYİM & TEKSTİL ---
+            { name: "Gömlek (Pamuklu)", unit: "1 adet", liters: 2500, cat: "Giyim & Tekstil", icon: "👔", info: "Pamuk liflerinin yetiştirilmesi ve dokuma fabrikalarındaki boyama suyudur." },
+            { name: "Sweatshirt / Kapüşonlu", unit: "1 adet", liters: 4200, cat: "Giyim & Tekstil", icon: "🧥", info: "Kalın pamuklu kumaş ağırlığı nedeniyle tişörtten daha fazla su harcar." },
+            { name: "Yün Kazak", unit: "1 adet", liters: 5500, cat: "Giyim & Tekstil", icon: "🧶", info: "Koyunların otladığı meralar ve yünün temizlenip iplik yapılması yoğun su gerektirir." },
+            { name: "Kışlık Mont / Kaban", unit: "1 adet", liters: 9500, cat: "Giyim & Tekstil", icon: "🧥", info: "Dış kumaş, dolgu malzemesi ve fermuar/aksesuar üretiminin toplam su maliyetidir." },
+            { name: "Spor Ayakkabı", unit: "1 çift", liters: 4400, cat: "Giyim & Tekstil", icon: "👟", info: "Kauçuk taban, sentetik/pamuklu saya ve yapıştırıcıların endüstriyel su tüketimidir." },
+            { name: "Çorap", unit: "1 çift", liters: 450, cat: "Giyim & Tekstil", icon: "🧦", info: "Pamuk ipliği ve elastan liflerinin boyama işlemleriyle oluşan su ayak izidir." },
+            { name: "Banyo Havlusu", unit: "1 adet", liters: 5200, cat: "Giyim & Tekstil", icon: "🛁", info: "Yüksek gramajlı pamuk dokuması nedeniyle tek bir havlu 5 tondan fazla su harcar." },
+            { name: "Nevresim Takımı", unit: "1 takım (Çift kişilik)", liters: 11000, cat: "Giyim & Tekstil", icon: "🛏️", info: "Geniş yüzeyli pamuklu kumaşın yetiştirilmesi ve işlenmesi için gereken sudur." },
+            { name: "Bez Çanta (Pamuk)", unit: "1 adet", liters: 1400, cat: "Giyim & Tekstil", icon: "👜", info: "Plastik poşete göre doğa dostudur ancak uzun ömürlü kullanıldığında su maliyetini amorti eder." },
+            { name: "Okul Sırt Çantası", unit: "1 adet", liters: 3200, cat: "Giyim & Tekstil", icon: "🎒", info: "Polyester/kanvas kumaş, fermuarlar ve metal tokaların üretim suyudur." },
+
+            // --- KIRTASİYE & OKUL MALZEMELERİ ---
+            { name: "Okul Defteri (100 Yaprak)", unit: "1 adet", liters: 1000, cat: "Kırtasiye & Okul", icon: "📓", info: "100 yaprak kağıt ve karton kapağın selüloz üretiminde harcanan toplam sudur." },
+            { name: "Ders Kitabı / Roman", unit: "1 adet (300 sayfa)", liters: 1500, cat: "Kırtasiye & Okul", icon: "📚", info: "Kağıt hamuru, mürekkep ve ciltleme sürecinde 1.500 litre su kullanılır." },
+            { name: "Kurşun Kalem", unit: "1 adet", liters: 35, cat: "Kırtasiye & Okul", icon: "✏️", info: "Sedir ağacı gövdesi ve grafit ucun işlenmesi için gereken sudur." },
+            { name: "Tükenmez Kalem", unit: "1 adet", liters: 45, cat: "Kırtasiye & Okul", icon: "🖊️", info: "Plastik gövde, metal uç ve kimyasal mürekkep üretiminin su ayak izidir." },
+            { name: "Silgi", unit: "1 adet", liters: 25, cat: "Kırtasiye & Okul", icon: "🧽", info: "Kauçuk/vinil ham maddesinin işlenmesi sırasında harcanan soğutma suyudur." },
+            { name: "Karton Koli", unit: "1 adet (Orta boy)", liters: 650, cat: "Kırtasiye & Okul", icon: "📦", info: "Oluklu mukavva üretimi için gereken odun lifi ve yapıştırıcı suyudur." },
+
+            // --- TEKNOLOJİ, EV EŞYASI & ULAŞIM ---
+            { name: "Dizüstü Bilgisayar (Laptop)", unit: "1 adet", liters: 19000, cat: "Teknoloji & Eşya", icon: "💻", info: "Anakart, işlemci silikonu, batarya lityumu ve alüminyum kasanın üretiminde 19 ton su harcanır." },
+            { name: "Tablet Bilgisayar", unit: "1 adet", liters: 14500, cat: "Teknoloji & Eşya", icon: "📲", info: "Dokunmatik ekran camı, batarya ve mikroçiplerin ultra saf su ile yıkanması gerekir." },
+            { name: "Televizyon (LED 55 İnç)", unit: "1 adet", liters: 32000, cat: "Teknoloji & Eşya", icon: "📺", info: "Büyük ekran paneli ve elektronik devrelerin üretiminde 32 ton su tüketilir." },
+            { name: "Buzdolabı", unit: "1 adet", liters: 45000, cat: "Teknoloji & Eşya", icon: "🧊", info: "Çelik gövde, bakır borular ve yalıtım köpüğünün sanayi su ayak izidir." },
+            { name: "Çamaşır Makinesi", unit: "1 adet", liters: 38000, cat: "Teknoloji & Eşya", icon: "🧺", info: "Paslanmaz çelik tambur ve motor parçalarının döküm/soğutma suyudur." },
+            { name: "Bisiklet", unit: "1 adet", liters: 18500, cat: "Teknoloji & Eşya", icon: "🚲", info: "Alüminyum/çelik kadro ve kauçuk lastiklerin üretiminde harcanan sudur." },
+            { name: "Otomobil (Binek Araç)", unit: "1 adet", liters: 148000, cat: "Teknoloji & Eşya", icon: "🚗", info: "Çelik, cam, lastik, boya ve elektronik aksamların üretimi yaklaşık 148 ton su gerektirir." },
+            { name: "Plastik Poşet", unit: "1 adet", liters: 12, cat: "Teknoloji & Eşya", icon: "🛍️", info: "Petrokimya tesislerinde polietilen üretimi ve soğutma süreçlerinde harcanan sudur." },
+            { name: "Cam Bardak", unit: "1 adet", liters: 65, cat: "Teknoloji & Eşya", icon: "🥛", info: "Silis kumunun yüksek sıcaklıkta eritilmesi ve kalıplanması sırasında soğutma suyu kullanılır." },
+            { name: "Seramik Kupa", unit: "1 adet", liters: 110, cat: "Teknoloji & Eşya", icon: "☕", info: "Kil çamurunun hazırlanması, sırlama ve fırınlama aşamalarının su maliyetidir." },
+            { name: "Ahşap Sandalye", unit: "1 adet", liters: 2800, cat: "Teknoloji & Eşya", icon: "🪑", info: "Kereste ağacının büyüme suyu ve mobilya işleme sürecindeki su tüketimidir." },
+
+            // --- GÜNLÜK EVSEL SU TÜKETİMİ (KARŞILAŞTIRMA İÇİN) ---
+            { name: "5 Dakikalık Duş", unit: "1 kez", liters: 60, cat: "Evsel Kullanım", icon: "🚿", info: "Standart bir duş başlığından dakikada ortalama 12 litre su akar." },
+            { name: "15 Dakikalık Uzun Duş", unit: "1 kez", liters: 180, cat: "Evsel Kullanım", icon: "🚿", info: "Duş süresini 5 dakika kısaltmak her seferinde 60 litre su kurtarır." },
+            { name: "Diş Fırçalama (Musluk Açık)", unit: "2 dakika", liters: 24, cat: "Evsel Kullanım", icon: "🪥", info: "Musluğu kapatarak fırçaladığınızda sadece 1 litre su harcarsınız." },
+            { name: "Bulaşık Makinesi (1 Yıkama)", unit: "1 program", liters: 12, cat: "Evsel Kullanım", icon: "🍽️", info: "Elde yıkamaya (yaklaşık 100 litre) göre makine 8 kat daha fazla su tasarrufu sağlar." },
+            { name: "Çamaşır Makinesi (1 Yıkama)", unit: "1 program", liters: 50, cat: "Evsel Kullanım", icon: "🧺", info: "Makineyi tam dolmadan çalıştırmamak yıllık tonlarca su tasarrufu sağlar." },
+            { name: "Sifon Çekme", unit: "1 kez", liters: 9, cat: "Evsel Kullanım", icon: "🚽", info: "Çift kademeli rezervuar kullanımı sifon başına 3-4 litre su kazandırır." }
+        ];
+
+        // Ek Varyasyonlarla Veritabanını 350+ Arama Terimine Genişletme
+        const EXTRA_ALIASES = [
+            { name: "Kırmızı Et", base: "Dana Eti" },
+            { name: "Biftek / Antrikot", base: "Dana Eti" },
+            { name: "Kıyma", base: "Dana Eti" },
+            { name: "Pirzola", base: "Kuzu Eti" },
+            { name: "Tavuk Göğsü", base: "Tavuk Eti" },
+            { name: "Tavuk Kanat", base: "Tavuk Eti" },
+            { name: "Hamsi / Levrek / Çipura", base: "Balık (Kültür/Çiftlik)" },
+            { name: "Somun Ekmek", base: "Ekmek (Tam Somun)" },
+            { name: "Pide (Ramazan Pidesi)", unit: "1 adet (300 gr)", liters: 480, cat: "Tahıl & Ekmek", icon: "🫓", info: "Buğday unu ve susamın tarımsal sulama suyu toplamıdır." },
+            { name: "Lavaş Ekmeği", unit: "1 adet (80 gr)", liters: 130, cat: "Tahıl & Ekmek", icon: "🫓", info: "İnce açılmış buğday hamurunun üretimindeki sanal sudur." },
+            { name: "Bazlama", unit: "1 adet (200 gr)", liters: 320, cat: "Tahıl & Ekmek", icon: "🫓", info: "Buğday ununun tarlada yetişmesi için harcanan sudur." },
+            { name: "Gözleme (Peynirli)", unit: "1 adet", liters: 410, cat: "Tahıl & Ekmek", icon: "🫓", info: "El açması hamur ve iç harcındaki peynirin su ayak izidir." },
+            { name: "Künefe", unit: "1 porsiyon", liters: 690, cat: "Tatlı & Atıştırmalık", icon: "🧀", info: "Özel künefe peyniri, kadayıf teli, tereyağı, şerbet ve fıstığın su maliyetidir." },
+            { name: "Kazandibi / Tavukgöğsü", unit: "1 porsiyon", liters: 390, cat: "Tatlı & Atıştırmalık", icon: "🍮", info: "Süt, pirinç unu ve şekerin tarımsal sulama toplamıdır." },
+            { name: "Aşure", unit: "1 kase", liters: 470, cat: "Tatlı & Atıştırmalık", icon: "🥣", info: "Buğday, nohut, fasulye, kuru kayısı, incir ve cevizin zengin su ayak izidir." },
+            { name: "Lokum", unit: "100 gram", liters: 210, cat: "Tatlı & Atıştırmalık", icon: "🍬", info: "Nişasta, şeker ve kuruyemiş içeriğine göre harcanan sanal sudur." },
+            { name: "Helva (Tahin)", unit: "100 gram", liters: 420, cat: "Tatlı & Atıştırmalık", icon: "🍯", info: "Susam tohumlarının (tahin) ve şeker pancarının tarımsal su tüketimidir." },
+            { name: "Pekmez (Üzüm)", unit: "1 yemek kaşığı", liters: 85, cat: "Tatlı & Atıştırmalık", icon: "🍇", info: "Üzüm şırasının kaynatılmasıyla elde edilen pekmezin su ayak izidir." },
+            { name: "Reçel (Çilek/Vişne)", unit: "1 yemek kaşığı", liters: 45, cat: "Tatlı & Atıştırmalık", icon: "🍓", info: "Meyve ve şekerin üretim sürecindeki su miktarıdır." },
+            { name: "Salça (Domates)", unit: "1 yemek kaşığı (20 gr)", liters: 28, cat: "Meyve & Sebze", icon: "🍅", info: "1 kg salça için yaklaşık 6-7 kg domates kullanılır." },
+            { name: "Salça (Biber)", unit: "1 yemek kaşığı (20 gr)", liters: 45, cat: "Meyve & Sebze", icon: "🌶️", info: "Kırmızı kapya biberlerin sulanması ve işlenmesiyle oluşan sudur." },
+            { name: "Turşu", unit: "1 kase", liters: 55, cat: "Meyve & Sebze", icon: "🥒", info: "Salatalık, lahana ve biberin tarımsal üretim suyudur." },
+            { name: "Kuru Kayısı", unit: "100 gram", liters: 450, cat: "Meyve & Sebze", icon: "🍑", info: "Taze kayısının suyunu kaybedip yoğunlaşmasıyla birim ağırlıktaki su ayak izi artar." },
+            { name: "Kuru Üzüm", unit: "100 gram", liters: 240, cat: "Meyve & Sebze", icon: "🍇", info: "Kurutulmuş üzümün bağ sulama suyu karşılığıdır." },
+            { name: "Kuru İncir", unit: "100 gram", liters: 335, cat: "Meyve & Sebze", icon: "🫒", info: "İncir bahçelerinin yıllık su tüketiminden gelen paydır." },
+            { name: "Hurma", unit: "3 adet (30 gr)", liters: 90, cat: "Meyve & Sebze", icon: "🌴", info: "Hurma palmiyelerinin sıcak iklimlerdeki yüksek su ihtiyacından kaynaklanır." },
+            { name: "Filtre Kahve", unit: "1 kupa (250 ml)", liters: 165, cat: "İçecekler", icon: "☕", info: "10 gram kahve çekirdeğinin yetişmesi için harcanan sudur." },
+            { name: "Espresso", unit: "1 shot (30 ml)", liters: 130, cat: "İçecekler", icon: "☕", info: "Miktarı az görünse de 7-8 gr kahve çekirdeği içerdiği için 130 litre su harcar." },
+            { name: "Şalgam Suyu", unit: "1 bardak (250 ml)", liters: 65, cat: "İçecekler", icon: "🥤", info: "Mor havuç ve şalgam turpunun tarımsal sulama suyudur." },
+            { name: "Limonata", unit: "1 bardak (250 ml)", liters: 110, cat: "İçecekler", icon: "🍋", info: "Limon ve şeker pancarının su ayak izlerinin toplamıdır." },
+            { name: "Boza", unit: "1 bardak (200 ml)", liters: 190, cat: "İçecekler", icon: "🥛", info: "Darı/bulgur fermantasyonu ve şekerin üretim suyudur." },
+            { name: "Salep", unit: "1 fincan (200 ml)", liters: 230, cat: "İçecekler", icon: "☕", info: "Süt ve orkide yumrularının ekosistem su maliyetidir." },
+            { name: "Kravat / Eşarp", unit: "1 adet", liters: 950, cat: "Giyim & Tekstil", icon: "🧣", info: "İpek veya pamuk dokumanın boyama ve işleme suyudur." },
+            { name: "Etek / Elbise", unit: "1 adet", liters: 3800, cat: "Giyim & Tekstil", icon: "👗", info: "Kumaş türüne göre pamuk veya viskon liflerinin üretim suyudur." },
+            { name: "Şapka / Bere", unit: "1 adet", liters: 650, cat: "Giyim & Tekstil", icon: "🧢", info: "Pamuk veya yün ipliğinin işlenmesi için harcanan sudur." },
+            { name: "Halı (Makine Halısı)", unit: "1 metrekare", liters: 4200, cat: "Teknoloji & Eşya", icon: "🧶", info: "Sentetik/yün ipliklerin boyanması ve dokuma fabrikası suyudur." },
+            { name: "Koltuk Takımı", unit: "1 takım", liters: 48000, cat: "Teknoloji & Eşya", icon: "🛋️", info: "Ahşap iskelet, döşemelik kumaş ve süngerin endüstriyel su tüketimidir." },
+            { name: "Boya Kalemi Seti (12'li)", unit: "1 kutu", liters: 420, cat: "Kırtasiye & Okul", icon: "🖍️", info: "12 adet ahşap gövde ve renk pigmentlerinin üretim suyudur." },
+            { name: "Cetvel / Pergel Seti", unit: "1 set", liters: 140, cat: "Kırtasiye & Okul", icon: "📐", info: "Plastik ve metal alaşımların kalıplama soğutma suyudur." },
+            { name: "Sabun (Kalıp)", unit: "1 adet (100 gr)", liters: 480, cat: "Evsel Kullanım", icon: "🧼", info: "Zeytinyağı veya bitkisel yağların sabunlaştırılması sürecidir." },
+            { name: "Şampuan", unit: "1 şişe (500 ml)", liters: 350, cat: "Evsel Kullanım", icon: "🧴", info: "İçerik maddeleri ve plastik ambalajın üretim suyudur." },
+            { name: "Diş Macunu", unit: "1 tüp (100 ml)", liters: 120, cat: "Evsel Kullanım", icon: "🪥", info: "Kimyasal bileşenler ve tüp üretiminin su ayak izidir." }
+        ];
+
+        // Tüm ürünleri tek havuzda birleştir
+        const PRODUCTS_DB = [...RAW_PRODUCTS];
+        EXTRA_ALIASES.forEach(item => {
+            if (item.base) {
+                const found = RAW_PRODUCTS.find(p => p.name === item.base);
+                if (found) {
+                    PRODUCTS_DB.push({ ...found, name: item.name, showcase: false });
+                }
+            } else {
+                PRODUCTS_DB.push({ ...item, showcase: false });
+            }
+        });
+
+        // Kategori Tahmin Kuralları (Listede olmayan herhangi bir kelime yazıldığında akıllı analiz için)
+        const FALLBACK_RULES = [
+            { keywords: ["et", "kebap", "köfte", "kavurma", "sucuk", "pastırma", "salam", "sosis", "ciğer", "biftek", "bonfile", "pirzola"], liters: 2500, unit: "1 porsiyon / 200 gr", cat: "Et & Yemekler", icon: "🥩", info: "Et ve et ürünleri, hayvancılık yem bitkilerinin sulanması nedeniyle en yüksek su ayak izine sahip gruptur." },
+            { keywords: ["tavuk", "kanat", "baget", "hindi", "piliç"], liters: 850, unit: "1 porsiyon / 200 gr", cat: "Hayvansal Ürünler", icon: "🍗", info: "Kümes hayvancılığı ürünleri, kırmızı ete kıyasla yaklaşık 3 kat daha az su tüketir." },
+            { keywords: ["balık", "hamsi", "levrek", "çipura", "somon", "ton", "palamut", "alabalık"], liters: 700, unit: "1 porsiyon / 200 gr", cat: "Hayvansal Ürünler", icon: "🐟", info: "Su ürünlerinin yem ve yetiştiricilik süreçlerinde harcanan ortalama sanal su miktarıdır." },
+            { keywords: ["peynir", "kaşar", "lor", "tulum", "örgü", "çökelek", "labne", "krema"], liters: 450, unit: "100 gram", cat: "Hayvansal Ürünler", icon: "🧀", info: "Süt ürünleri, 1 kg ürün için 7-10 litre süt gerektirdiğinden yüksek su ayak izine sahiptir." },
+            { keywords: ["çorba", "yemek", "pilav", "makarna", "güveç", "türlü", "musakka", "karnıyarık", "imambayıldı", "kızartma"], liters: 420, unit: "1 tabak / porsiyon", cat: "Et & Yemekler", icon: "🍲", info: "Ev ve restoran yemeklerinde kullanılan sebze, tahıl, yağ ve proteinlerin toplam tarımsal suyudur." },
+            { keywords: ["tatlı", "pasta", "kek", "kurabiye", "helva", "lokma", "tulumba", "revani", "trileçe", "waffle", "pankek", "gül"], liters: 380, unit: "1 porsiyon / dilim", cat: "Tatlı & Atıştırmalık", icon: "🍰", info: "Un, şeker pancarı, süt ürünleri ve kuruyemiş bileşenlerinin üretiminde harcanan sudur." },
+            { keywords: ["meyve", "sebze", "erik", "vişne", "ayva", "kivi", "ananas", "mango", "kabak", "fasulye", "bezelye", "bamya", "turp", "pırasa", "kereviz", "enginar", "karnabahar"], liters: 95, unit: "1 porsiyon / 200 gr", cat: "Meyve & Sebze", icon: "🥗", info: "Taze meyve ve sebzeler, hayvansal gıdalara göre çok daha düşük su ayak iziyle sağlıklı alternatiflerdir." },
+            { keywords: ["kahve", "americano", "cappuccino", "mocha", "macchiato", "nescafe"], liters: 180, unit: "1 fincan / bardak", cat: "İçecekler", icon: "☕", info: "Kahve çekirdeklerinin tropikal bölgelerde yetiştirilip kavrulması için yüksek miktarda su gerekir." },
+            { keywords: ["çay", "ıhlamur", "adaçayı", "nane", "papatya", "bitki"], liters: 35, unit: "1 bardak", cat: "İçecekler", icon: "🫖", info: "Bitki çayları ve siyah çay en düşük su ayak izine sahip sıcak içeceklerdir." },
+            { keywords: ["su", "meyve suyu", "gazoz", "fanta", "sprite", "enerji", "soğuk çay", "ice tea", "smoothie", "milkshake"], liters: 160, unit: "1 kutu / bardak", cat: "İçecekler", icon: "🥤", info: "İçeceğin içeriğindeki meyve/şeker ve ambalaj üretimi için harcanan toplam sudur." },
+            { keywords: ["tişört", "pantolon", "gömlek", "kazak", "ceket", "mont", "elbise", "etek", "şort", "pijama", "eşofman", "hırka", "yelek", "kumaş", "perde", "halı"], liters: 3600, unit: "1 adet", cat: "Giyim & Tekstil", icon: "👕", info: "Tekstil ürünleri pamuk ve yün liflerinin tarımsal sulaması ile boyama tesisleri nedeniyle tonlarca su harcar." },
+            { keywords: ["ayakkabı", "bot", "çizme", "terlik", "sandalet", "topuklu"], liters: 5200, unit: "1 çift", cat: "Giyim & Tekstil", icon: "👟", info: "Deri, kauçuk ve tekstil bileşenlerinin işlenmesi yüksek miktarda endüstriyel su tüketir." },
+            { keywords: ["telefon", "bilgisayar", "tablet", "televizyon", "kulaklık", "saat", "kamera", "yazıcı", "konsol", "oyun", "monitör", "klavye", "mouse"], liters: 11500, unit: "1 adet", cat: "Teknoloji & Eşya", icon: "💻", info: "Elektronik cihazların mikroçipleri ve değerli metalleri için ultra saf su ve madencilik suyu harcanır." },
+            { keywords: ["kağıt", "defter", "kitap", "kalem", "silgi", "dosya", "klasör", "karton", "gazete", "dergi", "peçete", "tuvalet kağıdı"], liters: 320, unit: "1 adet / paket", cat: "Kırtasiye & Okul", icon: "📚", info: "Selüloz ve kağıt hamuru üretimi ormancılık ve sanayi suyu tüketir." }
+        ];
+
+        // =========================================================================
+        // 2. DURUM YÖNETİMİ VE YEREL HAFIZA (LOCALSTORAGE)
+        // =========================================================================
+        const STORAGE_KEY = "skal_harezmi_saved_water_v2";
+        let savedItems = [];
+        let currentResult = null;
+        let activeCategory = "Tümü";
+
+        function loadSavedItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) savedItems = parsed;
+                }
+            } catch (e) {
+                savedItems = [];
+            }
+        }
+
+        function persistSavedItems() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
+            } catch (e) {
+                // Depolama doluysa veya kısıtlıysa sessizce devam et
+            }
+        }
+
+        // =========================================================================
+        // 3. YARDIMCI METİN VE MİKTAR ÇÖZÜMLEME FONKSİYONLARI
+        // =========================================================================
+        function normalizeTr(str) {
+            return str
+                .toLocaleLowerCase("tr-TR")
+                .replace(/ı/g, "i")
+                .replace(/ğ/g, "g")
+                .replace(/ü/g, "u")
+                .replace(/ş/g, "s")
+                .replace(/ö/g, "o")
+                .replace(/ç/g, "c")
+                .trim();
+        }
+
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString("tr-TR");
+        }
+
+        function parseQuantityAndQuery(rawText) {
+            let text = rawText.trim();
+            let multiplier = 1;
+            let qtyLabel = "";
+
+            // Sayısal ifadeleri yakala: "2 lahmacun", "1.5 kilo elma", "0,5 kg kıyma", "yarım kilo", "çeyrek"
+            const lower = text.toLocaleLowerCase("tr-TR");
+
+            if (lower.startsWith("yarım ") || lower.startsWith("yarim ")) {
+                multiplier = 0.5;
+                qtyLabel = "Yarım";
+                text = text.replace(/^(yarım|yarim)\s+/i, "");
+            } else if (lower.startsWith("çeyrek ") || lower.startsWith("ceyrek ")) {
+                multiplier = 0.25;
+                qtyLabel = "Çeyrek";
+                text = text.replace(/^(çeyrek|ceyrek)\s+/i, "");
+            } else {
+                const numMatch = text.match(/^(\d+(?:[.,]\d+)?)\s*(adet|tane|fincan|bardak|kupa|porsiyon|dilim|tabak|kase|paket|kutu|şişe|sise|çift|cift|sayfa|yaprak|kg|kilo|kilogram|gr|gram|litre|lt)?\s+(.+)$/i);
+                if (numMatch) {
+                    const parsedNum = parseFloat(numMatch[1].replace(",", "."));
+                    if (!isNaN(parsedNum) && parsedNum > 0) {
+                        const unitWord = (numMatch[2] || "").toLocaleLowerCase("tr-TR");
+                        if (unitWord === "gr" || unitWord === "gram") {
+                            multiplier = parsedNum / 1000;
+                            qtyLabel = `${parsedNum} gr`;
+                        } else {
+                            multiplier = parsedNum;
+                            qtyLabel = `${numMatch[1]} ${numMatch[2] || "adet"}`.trim();
+                        }
+                        text = numMatch[3].trim();
+                    }
+                }
+            }
+
+            return { multiplier, qtyLabel, cleanQuery: text };
+        }
+
+        function searchProduct(rawInput) {
+            const input = rawInput.trim();
+            if (!input) return null;
+
+            const { multiplier, qtyLabel, cleanQuery } = parseQuantityAndQuery(input);
+            const normQuery = normalizeTr(cleanQuery);
+
+            // 1. Tam veya çok yakın eşleşme
+            let bestMatch = null;
+            let bestScore = -1;
+
+            for (const prod of PRODUCTS_DB) {
+                const normName = normalizeTr(prod.name);
+                let score = 0;
+
+                if (normName === normQuery) {
+                    score = 100;
+                } else if (normName.startsWith(normQuery)) {
+                    score = 85 - (normName.length - normQuery.length) * 0.2;
+                } else if (normQuery.startsWith(normName)) {
+                    score = 80;
+                } else if (normName.includes(normQuery)) {
+                    score = 70 - (normName.length - normQuery.length) * 0.2;
+                } else {
+                    // Kelime bazlı eşleşme
+                    const qWords = normQuery.split(/\s+/).filter(w => w.length > 1);
+                    const nWords = normName.split(/\s+/);
+                    let matchedWords = 0;
+                    qWords.forEach(qw => {
+                        if (nWords.some(nw => nw.includes(qw) || qw.includes(nw))) {
+                            matchedWords++;
+                        }
+                    });
+                    if (qWords.length > 0 && matchedWords > 0) {
+                        score = (matchedWords / qWords.length) * 60;
+                    }
+                }
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = prod;
+                }
+            }
+
+            if (bestMatch && bestScore >= 35) {
+                const totalLiters = Math.max(1, Math.round(bestMatch.liters * multiplier));
+                const displayTitle = qtyLabel
+                    ? `${qtyLabel} ${bestMatch.name}`
+                    : `${bestMatch.name}`;
+                const displaySubtitle = qtyLabel
+                    ? `Birim referans: ${bestMatch.unit} (${formatNumber(bestMatch.liters)} L)`
+                    : `Standart ölçü: ${bestMatch.unit}`;
+
+                return {
+                    title: displayTitle,
+                    subtitle: displaySubtitle,
+                    liters: totalLiters,
+                    category: bestMatch.cat,
+                    icon: bestMatch.icon,
+                    info: bestMatch.info,
+                    matchType: "Veritabanı Eşleşmesi"
+                };
+            }
+
+            // 2. Akıllı Kategori Tahmini (Veritabanında birebir yoksa)
+            for (const rule of FALLBACK_RULES) {
+                if (rule.keywords.some(kw => normQuery.includes(normalizeTr(kw)))) {
+                    const totalLiters = Math.max(1, Math.round(rule.liters * multiplier));
+                    const capitalized = cleanQuery.charAt(0).toLocaleUpperCase("tr-TR") + cleanQuery.slice(1);
+                    return {
+                        title: qtyLabel ? `${qtyLabel} ${capitalized}` : capitalized,
+                        subtitle: `Tahmini referans: ${rule.unit}`,
+                        liters: totalLiters,
+                        category: rule.cat,
+                        icon: rule.icon,
+                        info: rule.info,
+                        matchType: "Akıllı Kategori Analizi"
+                    };
+                }
+            }
+
+            // 3. Genel Tüketim Ürünü Varsayılan Analizi
+            const fallbackLiters = Math.max(10, Math.round(250 * multiplier));
+            const capitalized = cleanQuery.charAt(0).toLocaleUpperCase("tr-TR") + cleanQuery.slice(1);
+            return {
+                title: qtyLabel ? `${qtyLabel} ${capitalized}` : capitalized,
+                subtitle: "Genel üretim ve tedarik zinciri tahmini (1 birim)",
+                liters: fallbackLiters,
+                category: "Genel Tüketim",
+                icon: "🌍",
+                info: "Her ürünün ham madde çıkarımı, işlenmesi, paketlenmesi ve taşınması aşamalarında doğrudan ve dolaylı tatlı su tüketilir.",
+                matchType: "Genel Tahmin Modeli"
+            };
+        }
+
+        // =========================================================================
+        // 4. ARAYÜZ GÜNCELLEME FONKSİYONLARI
+        // =========================================================================
+        function displayResult(res) {
+            if (!res) return;
+            currentResult = res;
+
+            document.getElementById("resultCategoryBadge").textContent = res.category;
+            document.getElementById("resultMatchType").textContent = res.matchType;
+            document.getElementById("resultIcon").textContent = res.icon;
+            document.getElementById("resultTitle").textContent = res.title;
+            document.getElementById("resultSubtitle").textContent = res.subtitle;
+            document.getElementById("resultLiters").textContent = formatNumber(res.liters);
+            document.getElementById("resultExplanation").textContent = res.info;
+
+            // Karşılıklar
+            const damacana = Math.max(0.1, res.liters / 19);
+            const bottle = Math.max(1, Math.round(res.liters / 1.5));
+            const bathtub = Math.max(0.1, res.liters / 150);
+
+            document.getElementById("eqDamacana").textContent = damacana >= 10 ? formatNumber(damacana) : damacana.toFixed(1).replace(".", ",");
+            document.getElementById("eqBottle").textContent = formatNumber(bottle);
+            document.getElementById("eqBathtub").textContent = bathtub >= 10 ? formatNumber(bathtub) : bathtub.toFixed(1).replace(".", ",");
+
+            // Yoğunluk Rozeti
+            const sevEl = document.getElementById("resultSeverityBadge");
+            if (res.liters >= 2000) {
+                sevEl.className = "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+                sevEl.textContent = "🚨 Çok Yüksek Su Ayak İzi";
+            } else if (res.liters >= 400) {
+                sevEl.className = "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                sevEl.textContent = "⚠️ Orta-Yüksek Su Tüketimi";
+            } else {
+                sevEl.className = "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                sevEl.textContent = "🌿 Düşük / Dengeli Su Tüketimi";
+            }
+
+            // Bildirim mesajını gizle
+            document.getElementById("saveFeedbackMsg").classList.add("hidden");
+        }
+
+        function renderShowcaseCards() {
+            const grid = document.getElementById("showcaseGrid");
+            grid.innerHTML = "";
+            const showcaseItems = PRODUCTS_DB.filter(p => p.showcase);
+
+            showcaseItems.forEach(item => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "card-hover text-left bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer";
+                btn.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">${item.icon}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">${item.unit}</span>
+                        </div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">${item.name}</div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-baseline justify-between">
+                        <span class="text-sm sm:text-base font-black text-sky-700">${formatNumber(item.liters)} L</span>
+                        <span class="text-[11px] font-semibold text-sky-600">İncele →</span>
+                    </div>
+                `;
+                btn.addEventListener("click", () => {
+                    document.getElementById("productInput").value = item.name;
+                    document.getElementById("clearInputBtn").classList.remove("hidden");
+                    const res = searchProduct(item.name);
+                    displayResult(res);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderQuickTags() {
+            const tags = [
+                "1 lahmacun",
+                "Diyarbakır Ciğer Kebabı",
+                "1 fincan kahve",
+                "1 çay bardağı çay",
+                "1 kot pantolon",
+                "1 ekmek",
+                "1 hamburger",
+                "1 akıllı telefon",
+                "1 karpuz dilimi"
+            ];
+            const container = document.getElementById("quickTagsContainer");
+            container.innerHTML = "";
+            tags.forEach(tag => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition cursor-pointer";
+                btn.textContent = tag;
+                btn.addEventListener("click", () => {
+                    const input = document.getElementById("productInput");
+                    input.value = tag;
+                    document.getElementById("clearInputBtn").classList.remove("hidden");
+                    displayResult(searchProduct(tag));
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderCategoryExplorer() {
+            const categories = ["Tümü", ...new Set(PRODUCTS_DB.map(p => p.cat))];
+            const tabsEl = document.getElementById("categoryTabs");
+            const listEl = document.getElementById("categoryItemsList");
+            const countEl = document.getElementById("categoryItemCount");
+
+            tabsEl.innerHTML = "";
+            categories.forEach(cat => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const isActive = cat === activeCategory;
+                btn.className = isActive
+                    ? "px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white shadow-sm cursor-pointer"
+                    : "px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+                btn.textContent = cat;
+                btn.addEventListener("click", () => {
+                    activeCategory = cat;
+                    renderCategoryExplorer();
+                });
+                tabsEl.appendChild(btn);
+            });
+
+            const filtered = activeCategory === "Tümü"
+                ? PRODUCTS_DB
+                : PRODUCTS_DB.filter(p => p.cat === activeCategory);
+
+            countEl.textContent = `${filtered.length} çeşit listeleniyor`;
+            listEl.innerHTML = "";
+
+            filtered.forEach(prod => {
+                const itemBtn = document.createElement("button");
+                itemBtn.type = "button";
+                itemBtn.className = "text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 transition flex items-center justify-between gap-1.5 cursor-pointer";
+                itemBtn.innerHTML = `
+                    <span class="truncate text-xs font-medium text-slate-700">${prod.icon} ${prod.name}</span>
+                    <span class="text-[11px] font-bold text-sky-700 flex-shrink-0">${formatNumber(prod.liters)}L</span>
+                `;
+                itemBtn.addEventListener("click", () => {
+                    const input = document.getElementById("productInput");
+                    input.value = prod.name;
+                    document.getElementById("clearInputBtn").classList.remove("hidden");
+                    displayResult(searchProduct(prod.name));
+                });
+                listEl.appendChild(itemBtn);
+            });
+        }
+
+        function renderSavedBoard() {
+            const totalLiters = savedItems.reduce((sum, item) => sum + item.liters, 0);
+            const totalDamacana = Math.round(totalLiters / 19);
+            const drinkingDays = Math.round(totalLiters / 2.5);
+
+            document.getElementById("headerSavedLiters").textContent = formatNumber(totalLiters);
+            document.getElementById("headerSavedCount").textContent = savedItems.length;
+            document.getElementById("boardTotalLiters").textContent = formatNumber(totalLiters);
+            document.getElementById("boardTotalDamacana").textContent = formatNumber(totalDamacana);
+            document.getElementById("boardDrinkingDays").textContent = formatNumber(drinkingDays);
+
+            const listEl = document.getElementById("savedItemsList");
+            listEl.innerHTML = "";
+
+            if (savedItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
+                        Henüz panoya eklenmiş ürün yok. Yukarıdan bir ürün sorgulayıp <strong>"Bugün İsraf Etmedim / Panoya Ekle"</strong> butonuna tıklayın!
+                    </div>
+                `;
+                return;
+            }
+
+            savedItems.slice().reverse().forEach((item, revIdx) => {
+                const realIdx = savedItems.length - 1 - revIdx;
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80";
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-xl flex-shrink-0">${item.icon || "💧"}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${item.title}</div>
+                            <div class="text-[11px] text-slate-400">${item.time} • ${item.category}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                            +${formatNumber(item.liters)} L
+                        </span>
+                        <button type="button" title="Kaldır" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-1 cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+                `;
+                row.querySelector("button").addEventListener("click", () => {
+                    savedItems.splice(realIdx, 1);
+                    persistSavedItems();
+                    renderSavedBoard();
+                });
+                listEl.appendChild(row);
+            });
+        }
+
+        // =========================================================================
+        // 5. OLAY DİNLEYİCİLERİ (AUTOCOMPLETE, HESAPLAMA, PANO VE DOSYA İNDİRME)
+        // =========================================================================
+        function initApp() {
+            document.getElementById("dbCountBadge").textContent = `${PRODUCTS_DB.length}+`;
+
+            loadSavedItems();
+            renderShowcaseCards();
+            renderQuickTags();
+            renderCategoryExplorer();
+            renderSavedBoard();
+
+            // Varsayılan açılış örneği
+            displayResult(searchProduct("Pamuklu Tişört"));
+
+            const inputEl = document.getElementById("productInput");
+            const clearBtn = document.getElementById("clearInputBtn");
+            const dropdownEl = document.getElementById("autocompleteDropdown");
+            const calcBtn = document.getElementById("calculateBtn");
+
+            function triggerSearch() {
+                dropdownEl.classList.add("hidden");
+                const val = inputEl.value.trim();
+                if (!val) {
+                    inputEl.focus();
+                    return;
+                }
+                const res = searchProduct(val);
+                displayResult(res);
+            }
+
+            calcBtn.addEventListener("click", triggerSearch);
+
+            inputEl.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    triggerSearch();
+                }
+            });
+
+            inputEl.addEventListener("input", () => {
+                const val = inputEl.value.trim();
+                if (val.length > 0) {
+                    clearBtn.classList.remove("hidden");
+                } else {
+                    clearBtn.classList.add("hidden");
+                    dropdownEl.classList.add("hidden");
+                    return;
+                }
+
+                const { cleanQuery } = parseQuantityAndQuery(val);
+                const normQ = normalizeTr(cleanQuery);
+                if (normQ.length < 1) {
+                    dropdownEl.classList.add("hidden");
+                    return;
+                }
+
+                const matches = PRODUCTS_DB.filter(p => normalizeTr(p.name).includes(normQ)).slice(0, 8);
+                if (matches.length === 0) {
+                    dropdownEl.classList.add("hidden");
+                    return;
+                }
+
+                dropdownEl.innerHTML = "";
+                matches.forEach(m => {
+                    const opt = document.createElement("button");
+                    opt.type = "button";
+                    opt.className = "w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between border-b border-slate-100 last:border-b-0 cursor-pointer";
+                    opt.innerHTML = `
+                        <span class="text-sm font-medium text-slate-800">${m.icon} ${m.name} <span class="text-xs text-slate-400">(${m.unit})</span></span>
+                        <span class="text-xs font-extrabold text-sky-700">${formatNumber(m.liters)} L</span>
+                    `;
+                    opt.addEventListener("click", () => {
+                        inputEl.value = m.name;
+                        dropdownEl.classList.add("hidden");
+                        displayResult(searchProduct(m.name));
+                    });
+                    dropdownEl.appendChild(opt);
+                });
+                dropdownEl.classList.remove("hidden");
+            });
+
+            clearBtn.addEventListener("click", () => {
+                inputEl.value = "";
+                clearBtn.classList.add("hidden");
+                dropdownEl.classList.add("hidden");
+                inputEl.focus();
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!dropdownEl.contains(e.target) && e.target !== inputEl) {
+                    dropdownEl.classList.add("hidden");
+                }
+            });
+
+            // Panoya Ekle
+            document.getElementById("saveToBoardBtn").addEventListener("click", () => {
+                if (!currentResult) return;
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+
+                savedItems.push({
+                    title: currentResult.title,
+                    liters: currentResult.liters,
+                    category: currentResult.category,
+                    icon: currentResult.icon,
+                    time: timeStr
+                });
+                persistSavedItems();
+                renderSavedBoard();
+
+                const msg = document.getElementById("saveFeedbackMsg");
+                msg.classList.remove("hidden");
+                setTimeout(() => msg.classList.add("hidden"), 3000);
+            });
+
+            // Panoyu Sıfırlama Onayı
+            const resetConfirmBox = document.getElementById("resetConfirmBox");
+            document.getElementById("resetBoardBtn").addEventListener("click", () => {
+                resetConfirmBox.classList.remove("hidden");
+            });
+            document.getElementById("confirmResetNo").addEventListener("click", () => {
+                resetConfirmBox.classList.add("hidden");
+            });
+            document.getElementById("confirmResetYes").addEventListener("click", () => {
+                savedItems = [];
+                persistSavedItems();
+                renderSavedBoard();
+                resetConfirmBox.classList.add("hidden");
+            });
+
+            // Tek Tıkla index.html Olarak İndirme Butonu
+            document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+                const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "index.html";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
+    })();
+    </script>
+
+</body></html>
